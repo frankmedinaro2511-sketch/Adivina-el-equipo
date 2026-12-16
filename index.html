@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escudos antiguos</title>
+<meta name="claude:search" content="Juego de preguntas para 2 a 4 jugadores: adivina el club de fútbol a partir de su escudo más antiguo. Si fallas, rebota al siguiente jugador con una pista, el escudo de la época siguiente con los nombres tapados, y vale menos puntos. Estilo de concurso en estadio nocturno con tarjetas de escudos y marcador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1712;--bg2:#15241c;--ink:#f3ecdc;--mute:#a9b5a8;--gold:#f2c14e;--card:#f4ecd8;--ok:#4fc77c;--bad:#ef5b5b;--line:#2a3d32}
+:root[data-theme=light]{--bg:#12201a;--bg2:#1a2c23}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#24402f 0%,var(--bg) 60%) fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+main{max-width:1000px;margin:0 auto;padding:18px 16px 40px}
+h1{font:700 clamp(34px,7vw,52px)/1.05 Oswald,sans-serif;margin:6px 0 4px;text-align:center;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
+h1 span{color:var(--ink);display:block}
+h2{font:700 26px/1.1 Oswald,sans-serif;margin:0 0 12px}
+.sub{text-align:center;color:var(--mute);margin:0 0 18px}
+button{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:#1d1606;border:0}
+button.ok{background:var(--ok);color:#06210f;border:0}
+button:disabled{opacity:.4;cursor:default}
+input[type=text]{font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0a120e;color:var(--ink);width:100%;min-height:46px}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hidden{display:none!important}
+/* setup */
+#setup{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1}
+.seg button.on{background:var(--gold);color:#1d1606;border-color:var(--gold)}
+label.t{display:block;font-weight:700;margin-bottom:8px}
+.names{display:grid;gap:8px}
+.names div{display:flex;gap:10px;align-items:center}
+.dot{width:16px;height:16px;border-radius:50%;flex:none}
+/* game */
+.score{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.pl{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--bg2);border:2px solid transparent;font-weight:700}
+.pl b{font:700 22px Oswald,sans-serif}
+.pl.on{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent)}
+.prog{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:6px 0 12px}
+.prog i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 12px Inter;font-style:normal;background:#1e3127;color:var(--mute)}
+.prog i.done{background:#33503f;color:var(--ink)}
+.prog i.now{background:var(--gold);color:#1d1606}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.pill{padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:14px}
+.pill.g{background:var(--gold);color:#1d1606;border:0}
+.turn{text-align:center;font:700 24px Oswald,sans-serif;margin:0 0 12px}
+.turn em{font-style:normal;color:var(--c)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.cw{display:grid;gap:6px;text-align:center}
+.card{aspect-ratio:1;background:var(--card);border-radius:14px;border:3px solid #d7c79d;padding:8%;display:grid;place-items:center;animation:pop .35s ease}
+.card img{width:100%;height:100%;object-fit:contain;border-radius:6px}
+.card.lock{background:#132019;border:2px dashed var(--line);color:var(--mute);font-size:14px;animation:none;padding:6px}
+.cap{font-size:13px;font-weight:700;color:var(--mute);text-transform:none}
+.cap span{color:var(--gold)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+form.ans{display:flex;gap:8px;flex-wrap:wrap}
+form.ans input{flex:1 1 220px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.msg{min-height:28px;text-align:center;margin-top:10px;font-weight:600}
+.msg.bad{color:var(--bad)}
+.timer{height:6px;border-radius:3px;background:#1e3127;overflow:hidden;margin-bottom:12px}
+.timer div{height:100%;background:var(--gold);width:100%}
+/* reveal & end */
+.over{position:fixed;inset:0;background:rgba(5,10,7,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:460px;width:100%;text-align:center;animation:pop .3s ease}
+.box .card{max-width:240px;margin:6px auto 12px}
+.res{font:700 30px/1.1 Oswald,sans-serif;margin:4px 0}
+.who{font-weight:700;margin-bottom:14px}
+.pod{display:grid;gap:8px;margin:14px 0}
+.pod div{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-radius:12px;background:#0f1b15;font-weight:700}
+.pod div:first-child{background:var(--gold);color:#1d1606;font-size:20px}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:22px}
+@media(max-width:520px){.cards{gap:6px}.card{border-width:2px;border-radius:10px}.cap{font-size:12px}.turn{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Adivina el escudo<span>antiguo</span></h1>
+<p class="sub" id="sub">Turnos con rebote · 3, 2 o 1 punto según las pistas</p>
+
+<section id="setup">
+  <div class="panel">
+    <label class="t">¿Cuántos juegan?</label>
+    <div class="seg" id="nplayers">
+      <button type="button" data-n="2" class="on">1 vs 1</button>
+      <button type="button" data-n="3">1 vs 1 vs 1</button>
+      <button type="button" data-n="4">1 vs 1 vs 1 vs 1</button>
+    </div>
+  </div>
+  <div class="panel">
+    <label class="t">Nombres</label>
+    <div class="names" id="names"></div>
+  </div>
+  <div class="panel">
+    <label class="t">¿Cuántos escudos?</label>
+    <div class="seg" id="ncrests">
+      <button type="button" data-n="6">6</button>
+      <button type="button" data-n="12" class="on">12 (todos)</button>
+    </div>
+    <label class="t" style="margin-top:14px">Tiempo por turno</label>
+    <div class="seg" id="ntime">
+      <button type="button" data-n="0" class="on">Sin tiempo</button>
+      <button type="button" data-n="30">30 s</button>
+      <button type="button" data-n="15">15 s</button>
+    </div>
+  </div>
+  <button class="main" id="start">Empezar partida</button>
+  <p class="note">Cada escudo empieza con un jugador distinto. Si falla, sale una pista y rebota al siguiente.<br>Escudos cargados: Chelsea, Manchester City, Manchester United, Arsenal, Liverpool, Tottenham, Real Madrid, Barcelona, Atlético de Madrid, Bayern, Leverkusen y Dortmund.</p>
+</section>
+
+<section id="game" class="hidden">
+  <div class="score" id="score"></div>
+  <div class="prog" id="prog"></div>
+  <div class="pills"><span class="pill" id="count"></span><span class="pill g" id="worth"></span></div>
+  <p class="turn" id="turn"></p>
+  <div class="timer hidden" id="timer"><div id="bar"></div></div>
+  <div class="cards" id="cards"></div>
+  <form class="ans" id="form" autocomplete="off">
+    <input type="text" id="guess" placeholder="Escribe el nombre del equipo" aria-label="Tu respuesta">
+    <button class="main" type="submit">Responder</button>
+  </form>
+  <div class="row">
+    <button type="button" id="pass">Paso</button>
+    <button type="button" id="accept" class="ok hidden"></button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+</section>
+</main>
+
+<div class="over hidden" id="reveal"><div class="box">
+  <p class="res" id="rres"></p>
+  <div class="card"><img id="rimg" alt="Escudo actual"></div>
+  <p class="res" id="rname"></p>
+  <p class="who" id="rwho"></p>
+  <div class="row"><button type="button" id="raccept" class="ok hidden"></button><button class="main" id="next">Siguiente escudo</button></div>
+</div></div>
+
+<div class="over hidden" id="end"><div class="box">
+  <p class="res">¡Final del partido!</p>
+  <p class="who" id="champ"></p>
+  <div class="pod" id="pod"></div>
+  <div class="row"><button id="again" class="main">Revancha</button><button id="menu">Cambiar jugadores</button></div>
+</div></div>
+
+<script>
+{
+const CLUBS=[
+ {id:'chelsea',name:'Chelsea',alias:['chelsea','chelsea fc'],y:['1905','1953','1997','2006']},
+ {id:'city',name:'Manchester City',alias:['manchester city','man city','city','mancity'],y:['1945','1964','1997','2016']},
+ {id:'united',name:'Manchester United',alias:['manchester united','man united','man utd','united','manchester utd'],y:['1878–1902','1909','1960–1970','1998–hoy']},
+ {id:'arsenal',name:'Arsenal',alias:['arsenal'],y:['1888','1922','1949','2002']},
+ {id:'liverpool',name:'Liverpool',alias:['liverpool'],y:['1950','1968–1987','1987–1992','1999–hoy']},
+ {id:'tottenham',name:'Tottenham Hotspur',alias:['tottenham','tottenham hotspur','spurs','tottenham hotspurs'],y:['1921','1973','1983','2013']},
+ {id:'madrid',name:'Real Madrid',alias:['real madrid','real','madrid'],y:['1902','1908','1935','Actual']},
+ {id:'barcelona',name:'FC Barcelona',alias:['barcelona','barca','fc barcelona','barsa'],y:['1899','1910s','1941','2002']},
+ {id:'atletico',name:'Atlético de Madrid',alias:['atletico de madrid','atletico madrid','atletico','atleti'],y:['1903','','','2017']},
+ {id:'bayern',name:'Bayern Múnich',alias:['bayern munich','bayern','bayern munchen','bayern muenchen','fc bayern'],y:['1901','1906','1970','Actual']},
+ {id:'leverkusen',name:'Bayer Leverkusen',alias:['bayer leverkusen','leverkusen','bayer','bayer 04'],y:['1904–1907','1928–1938','1970–1976','2005–hoy']},
+ {id:'dortmund',name:'Borussia Dortmund',alias:['borussia dortmund','dortmund','bvb','borussia'],y:['1909–1919','1919–1945','1976–1978','2012–hoy']}
+];
+const COLORS=['#ef476f','#3fa7ff','#f2c14e','#5fd38d'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg={n:2,crests:12,time:0,names:['','','','']};
+try{Object.assign(cfg,JSON.parse(localStorage.getItem('escudos-cfg')||'{}'))}catch(e){}
+let S=null,tick=null,actx=null;
+
+function norm(s){
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ç/g,'c')
+   .replace(/\b(fc|cf|afc|club|de|the|f\.c\.)\b/g,' ').replace(/[^a-z0-9]/g,'');
+}
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function match(txt,club){
+  const g=norm(txt);if(!g)return false;
+  return club.alias.some(a=>{const n=norm(a);if(g===n)return true;const tol=n.length>9?2:n.length>5?1:0;return lev(g,n)<=tol});
+}
+function beep(ok){
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();
+  o.type=ok?'triangle':'square';o.frequency.setValueAtTime(ok?660:200,actx.currentTime);if(ok)o.frequency.setValueAtTime(880,actx.currentTime+.12);
+  g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.35);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.36)}catch(e){}
+}
+
+/* ---------- setup ---------- */
+function seg(id,key){
+  const el=$(id);
+  for(const b of el.querySelectorAll('button')){
+    b.classList.toggle('on',+b.dataset.n===cfg[key]);
+    b.onclick=()=>{cfg[key]=+b.dataset.n;seg(id,key);if(key==='n')names()};
+  }
+}
+function names(){
+  $('names').innerHTML=Array.from({length:cfg.n},(_,i)=>`<div><span class="dot" style="background:${COLORS[i]}"></span><input type="text" data-i="${i}" maxlength="18" placeholder="Jugador ${i+1}" value="${esc(cfg.names[i]||'')}" aria-label="Nombre del jugador ${i+1}"></div>`).join('');
+  for(const inp of $('names').querySelectorAll('input'))inp.oninput=()=>{cfg.names[+inp.dataset.i]=inp.value};
+}
+seg('nplayers','n');seg('ncrests','crests');seg('ntime','time');names();
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(){
+  try{localStorage.setItem('escudos-cfg',JSON.stringify(cfg))}catch(e){}
+  const players=Array.from({length:cfg.n},(_,i)=>({name:(cfg.names[i]||'').trim()||'Jugador '+(i+1),color:COLORS[i],score:0}));
+  S={players,order:shuffle(CLUBS.slice()).slice(0,cfg.crests),idx:0,attempt:0,wrong:null};
+  $('setup').classList.add('hidden');$('game').classList.remove('hidden');$('end').classList.add('hidden');
+  $('sub').textContent=players.map(p=>p.name).join(' vs ');
+  render();
+}
+$('start').onclick=start;
+
+/* ---------- game ---------- */
+const club=()=>S.order[S.idx];
+const curP=()=>(S.idx+S.attempt)%S.players.length;
+const pts=()=>3-S.attempt;
+
+function render(){
+  const c=club(),p=curP();
+  $('score').innerHTML=S.players.map((pl,i)=>`<div class="pl ${i===p?'on':''}" style="--c:${pl.color}"><span class="dot" style="background:${pl.color}"></span>${esc(pl.name)} <b>${pl.score}</b></div>`).join('');
+  $('prog').innerHTML=S.order.map((_,i)=>`<i class="${i<S.idx?'done':i===S.idx?'now':''}">${i+1}</i>`).join('');
+  $('count').textContent=`Escudo ${S.idx+1} / ${S.order.length}`;
+  $('worth').textContent=`Vale ${pts()} punto${pts()>1?'s':''}`;
+  const pl=S.players[p];
+  $('turn').innerHTML=`Turno de <em style="--c:${pl.color}">${esc(pl.name)}</em>`;
+  $('cards').innerHTML=[0,1,2].map(i=>{
+    if(i<=S.attempt){const y=c.y[i];return `<div class="cw"><div class="card"><img src="img/${c.id}-${i}.webp" alt="Escudo ${i+1}"></div><div class="cap">Escudo ${i+1}${y?` · <span>${esc(y)}</span>`:''}</div></div>`}
+    return `<div class="cw"><div class="card lock">Pista ${i}<br>bloqueada</div><div class="cap">&nbsp;</div></div>`;
+  }).join('');
+  $('guess').value='';
+  showAccept();
+  startTimer();
+  setTimeout(()=>{try{$('guess').focus({preventScroll:true})}catch(e){}},50);
+}
+function showAccept(){
+  const w=S.wrong,b=$('accept');
+  if(w){b.textContent=`«${w.text}» era correcto: dar ${w.pts} a ${S.players[w.p].name}`;b.classList.remove('hidden')}
+  else b.classList.add('hidden');
+}
+function startTimer(){
+  clearInterval(tick);const t=$('timer');
+  if(!cfg.time){t.classList.add('hidden');return}
+  t.classList.remove('hidden');const end=Date.now()+cfg.time*1000;
+  tick=setInterval(()=>{const left=end-Date.now();$('bar').style.width=Math.max(0,left/(cfg.time*10))+'%';
+    if(left<=0){clearInterval(tick);fail('','¡Se acabó el tiempo!')}},100);
+}
+function fail(text,why){
+  const p=curP();beep(false);
+  S.wrong=text?{p,pts:pts(),text}:null;
+  const name=S.players[p].name;
+  if(S.attempt<2){
+    S.attempt++;
+    render();
+    $('msg').className='msg bad';
+    $('msg').textContent=(why||`${name}: «${text}» no es.`)+` Rebota a ${S.players[curP()].name} con una pista.`;
+  }else reveal(null);
+}
+function answer(e){
+  e.preventDefault();
+  const txt=$('guess').value.trim();if(!txt)return;
+  if(match(txt,club())){S.wrong=null;reveal(curP(),pts())}
+  else fail(txt);
+}
+$('form').onsubmit=answer;
+$('pass').onclick=()=>fail('',`${S.players[curP()].name} pasa.`);
+$('accept').onclick=()=>{const w=S.wrong;S.wrong=null;reveal(w.p,w.pts)};
+
+function reveal(p,points){
+  clearInterval(tick);
+  const c=club();
+  if(p!=null){S.players[p].score+=points;beep(true)}
+  $('rres').textContent=p!=null?'¡Correcto!':'Nadie lo adivinó';
+  $('rres').style.color=p!=null?'var(--ok)':'var(--bad)';
+  $('rimg').src=`img/${c.id}-3.webp`;
+  $('rname').textContent=c.name;
+  $('rwho').textContent=p!=null?`+${points} para ${S.players[p].name}`:'Ningún punto en este escudo';
+  const w=S.wrong,ra=$('raccept');
+  if(p==null&&w){ra.textContent=`«${w.text}» era correcto: +${w.pts} a ${S.players[w.p].name}`;ra.classList.remove('hidden')}else ra.classList.add('hidden');
+  $('next').textContent=S.idx+1<S.order.length?'Siguiente escudo':'Ver resultados';
+  $('msg').textContent='';
+  $('reveal').classList.remove('hidden');$('next').focus();
+}
+$('raccept').onclick=()=>{const w=S.wrong;S.wrong=null;$('reveal').classList.add('hidden');reveal(w.p,w.pts)};
+$('next').onclick=()=>{
+  $('reveal').classList.add('hidden');S.wrong=null;
+  if(S.idx+1<S.order.length){S.idx++;S.attempt=0;render()}else finish();
+};
+function finish(){
+  $('game').classList.add('hidden');
+  const r=S.players.slice().sort((a,b)=>b.score-a.score);
+  const top=r.filter(p=>p.score===r[0].score);
+  $('champ').textContent=top.length>1?`Empate entre ${top.map(p=>p.name).join(' y ')}`:`${r[0].name} sabe más`;
+  $('pod').innerHTML=r.map((p,i)=>`<div><span>${i+1}. ${esc(p.name)}</span><span>${p.score} pts</span></div>`).join('');
+  $('end').classList.remove('hidden');
+}
+$('again').onclick=start;
+$('menu').onclick=()=>{$('end').classList.add('hidden');$('game').classList.add('hidden');$('setup').classList.remove('hidden');$('sub').textContent='Turnos con rebote · 3, 2 o 1 punto según las pistas';names()};
+}
+</script>
+</body>
+</html>
