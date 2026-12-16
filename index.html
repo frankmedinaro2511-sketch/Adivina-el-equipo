@@ -99,7 +99,8 @@ form.ans input{flex:1 1 220px}
     <label class="t">¿Cuántos escudos?</label>
     <div class="seg" id="ncrests">
       <button type="button" data-n="6">6</button>
-      <button type="button" data-n="12" class="on">12 (todos)</button>
+      <button type="button" data-n="12" class="on">12</button>
+      <button type="button" data-n="21">21 (todos)</button>
     </div>
     <label class="t" style="margin-top:14px">Tiempo por turno</label>
     <div class="seg" id="ntime">
@@ -109,7 +110,7 @@ form.ans input{flex:1 1 220px}
     </div>
   </div>
   <button class="main" id="start">Empezar partida</button>
-  <p class="note">Cada escudo empieza con un jugador distinto. Si falla, sale una pista y rebota al siguiente.<br>Escudos cargados: Chelsea, Manchester City, Manchester United, Arsenal, Liverpool, Tottenham, Real Madrid, Barcelona, Atlético de Madrid, Bayern, Leverkusen y Dortmund.</p>
+  <p class="note">Cada escudo empieza con un jugador distinto. Si falla, sale una pista y rebota al siguiente.<br>21 clubes de Inglaterra, España, Alemania, Italia, Francia, Brasil, Argentina, Arabia Saudita y Turquía.</p>
 </section>
 
 <section id="game" class="hidden">
@@ -160,7 +161,16 @@ const CLUBS=[
  {id:'atletico',name:'Atlético de Madrid',alias:['atletico de madrid','atletico madrid','atletico','atleti'],y:['1903','','','2017']},
  {id:'bayern',name:'Bayern Múnich',alias:['bayern munich','bayern','bayern munchen','bayern muenchen','fc bayern'],y:['1901','1906','1970','Actual']},
  {id:'leverkusen',name:'Bayer Leverkusen',alias:['bayer leverkusen','leverkusen','bayer','bayer 04'],y:['1904–1907','1928–1938','1970–1976','2005–hoy']},
- {id:'dortmund',name:'Borussia Dortmund',alias:['borussia dortmund','dortmund','bvb','borussia'],y:['1909–1919','1919–1945','1976–1978','2012–hoy']}
+ {id:'dortmund',name:'Borussia Dortmund',alias:['borussia dortmund','dortmund','bvb','borussia'],y:['1909–1919','1919–1945','1976–1978','2012–hoy']},
+ {id:'juventus',name:'Juventus',alias:['juventus','juve','vecchia signora'],y:['1905–1921','1929–1931','1977–1982','2020–hoy']},
+ {id:'milan',name:'AC Milan',alias:['ac milan','milan','acm'],y:['1899–1916','1937–1946','1980–1987','2021–hoy']},
+ {id:'inter',name:'Inter de Milán',alias:['inter','inter de milan','inter milan','internazionale','fc internazionale'],y:['1929–1932','1979–1988','1989–1999','2021–hoy']},
+ {id:'psg',name:'Paris Saint-Germain',alias:['psg','paris saint germain','paris saint-germain','paris','paris sg'],y:['1970–1972','1972–1982','1996–2002','2013–2017']},
+ {id:'flamengo',name:'Flamengo',alias:['flamengo','mengao','clube de regatas do flamengo'],y:['1895–1986','1895','1912','Actual']},
+ {id:'boca',name:'Boca Juniors',alias:['boca juniors','boca','xeneize','cabj'],y:['1911–1914','1955–1960','1960–1970','2012–hoy']},
+ {id:'river',name:'River Plate',alias:['river plate','river','millonarios','carp'],y:['1918–1928','1935–1936','1985–1986','2022–hoy']},
+ {id:'alnassr',name:'Al Nassr',alias:['al nassr','al nasr','alnassr','nassr','al-nassr'],y:['','','1971–2009','2020–hoy']},
+ {id:'galatasaray',name:'Galatasaray',alias:['galatasaray','gala','cimbom'],y:['1905–1923','1923–1961','2000–2001','2019–hoy']}
 ];
 const COLORS=['#ef476f','#3fa7ff','#f2c14e','#5fd38d'];
 const $=id=>document.getElementById(id);

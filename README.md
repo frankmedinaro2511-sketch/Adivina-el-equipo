@@ -10,7 +10,7 @@ Juego de preguntas para 2 a 4 jugadores: adivina el club de fútbol a partir de 
 - Si nadie acierta, se revela el escudo actual.
 - La respuesta se escribe; se aceptan errores de acentos y apodos (Barça, Spurs, Atleti, BVB…). El botón «Dar por buena» corrige una respuesta válida que el juego no reconoció.
 
-Clubes: Chelsea, Manchester City, Manchester United, Arsenal, Liverpool, Tottenham, Real Madrid, Barcelona, Atlético de Madrid, Bayern, Leverkusen y Dortmund.
+Clubes (21): Chelsea, Manchester City, Manchester United, Arsenal, Liverpool, Tottenham, Real Madrid, Barcelona, Atlético de Madrid, Bayern, Leverkusen, Dortmund, Juventus, Milan, Inter, PSG, Flamengo, Boca Juniors, River Plate, Al Nassr y Galatasaray.
 
 ## Archivos
 
